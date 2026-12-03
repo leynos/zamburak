@@ -2,6 +2,7 @@
 name = "zamburak"
 version = "0.1.0"
 edition = "2024"
+publish = false
 
 [workspace]
 members = ["crates/test-utils", "crates/zamburak-core", "crates/zamburak-monty", "crates/zamburak-policy"]
@@ -15,7 +16,6 @@ resolver = "3"
 [workspace.package]
 edition = "2024"
 version = "0.1.0"
-rust-version = "1.85"
 license = "MIT"
 authors = []
 description = "Zamburak workspace"
