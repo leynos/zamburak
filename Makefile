@@ -49,17 +49,23 @@ MDTABLEFIX ?= mdtablefix
 MDTABLEFIX_SELECT = --git --include-untracked
 MDTABLEFIX_RULES = --wrap --renumber --breaks --ellipsis --fences
 NIXIE ?= nixie
+# Every uv call goes through the vendored helper, which cleans the environment,
+# uses the global uv cache, runs offline first and goes online at most once. See
+# https://github.com/leynos/shared-actions/tree/main/uv_gate for the contract.
+# Called directly: typos-config-builder at a release tag, which the spelling
+# baseline requires.
+UV_GATE ?= python3 scripts/uv_gate.py
 UV ?= uv
-UV_ENV = UV_CACHE_DIR=.uv-cache UV_TOOL_DIR=.uv-tools
+# The helper finds uv on PATH, so a caller's UV=/path/to/uv is honoured by putting
+# that uv's directory first on PATH for every recipe.
+export PATH := $(if $(findstring /,$(UV)),$(patsubst %/,%,$(dir $(UV))):)$(PATH)
 # The CV-005 CodeScene contracts live in shared-actions and run from a full
 # commit, so a fix is a pin bump. `.github/cv005.toml` holds this repository's
 # only parameters.
 CV005_CONTRACTS_REF ?= a38feb9be25755c30eca5bda96bd3786a5b89c6b
-CV005_CONTRACTS = $(UV_ENV) $(UV) tool run --python 3.13 \
-	--from 'git+https://github.com/leynos/shared-actions@$(CV005_CONTRACTS_REF)\#subdirectory=packages/cv005-contracts' \
-	cv005-contracts
+CV005_CONTRACTS = $(UV_GATE) tool --python 3.13 --from 'git+https://github.com/leynos/shared-actions@$(CV005_CONTRACTS_REF)\#subdirectory=packages/cv005-contracts' -- cv005-contracts
 TYPOS_CONFIG_BUILDER_VERSION ?= v0.1.3
-TYPOS_CONFIG_BUILDER = $(UV_ENV) $(UV) tool run --python 3.14 --from \
+TYPOS_CONFIG_BUILDER = $(UV) tool run --python 3.14 --from \
 	"git+https://github.com/leynos/typos-config-builder.git@$(TYPOS_CONFIG_BUILDER_VERSION)" \
 	typos-config-builder
 PHASE_GATE_TARGET_FILE ?= .github/phase-gate-target.txt
@@ -67,7 +73,7 @@ PHASE_GATE_TARGET_FILE ?= .github/phase-gate-target.txt
 # still reads, so every scenario fails; cap pytest until pytest-bdd supports 9.2.
 SCRIPT_UV_DEPS ?= --with 'pytest<9.2' --with pytest-bdd --with pytest-mock \
 	--with cmd-mox --with astroid --with cuprum==0.1.0
-SCRIPT_TYPECHECK_FLAGS ?= --ignore unresolved-import
+SCRIPT_TYPECHECK_FLAGS ?= --ignore import-not-found
 
 build: target/debug/$(TARGET) ## Build debug binary
 release: target/release/$(TARGET) ## Build release binary
@@ -90,7 +96,7 @@ target/%/$(TARGET): ## Build binary in debug or release mode
 
 # Docstring presence for the repository's Python (scripts, their tests and the workflow
 # contracts). Style stays with the scripts' own standards.
-INTERROGATE ?= uv run --with 'interrogate>=1.7,<2' interrogate --fail-under 100 scripts tests/workflow_contracts
+INTERROGATE ?= $(UV_GATE) tool --from 'interrogate==1.7.0' -- interrogate --fail-under 100 scripts tests/workflow_contracts
 
 lint: yamllint actionlint ## Run Clippy, the Whitaker Dylint suite and the Python docstring check
 	$(GATE_RUSTFLAGS) RUSTDOCFLAGS="$(RUSTDOC_FLAGS)" $(CARGO) doc --workspace --no-deps
@@ -120,20 +126,20 @@ nixie: ## Validate Mermaid diagrams
 	$(NIXIE) --no-sandbox
 
 script-baseline: ## Validate roadmap script baseline contracts
-	uv run $(SCRIPT_UV_DEPS) scripts/verify_script_baseline.py
+	$(UV_GATE) script -- scripts/verify_script_baseline.py
 
 script-typecheck: ## Run script type checks with ty
-	uv run --with ty ty check $(SCRIPT_TYPECHECK_FLAGS) scripts
+	$(UV_GATE) tool --from 'ty==1.5.0' -- ty check $(SCRIPT_TYPECHECK_FLAGS) scripts
 
 script-test: ## Run script baseline test suite
-	uv run $(SCRIPT_UV_DEPS) pytest scripts/tests
+	$(UV_GATE) tool --from 'pytest==9.0.2' $(SCRIPT_UV_DEPS) -- pytest scripts/tests
 
 test-workflow-contracts: ## Validate the workflow contracts, including the CV-005 CodeScene shape
 	$(CV005_CONTRACTS) check --repository .
-	uv run --with 'pytest>=8' --with 'pyyaml>=6' pytest tests/workflow_contracts -q
+	$(UV_GATE) tool --from 'pytest==9.0.2' --with 'pyyaml>=6' -- pytest tests/workflow_contracts -q
 
 monty-sync: ## Sync full-monty fork branch with upstream and run verification gates
-	uv run scripts/monty_sync.py
+	$(UV_GATE) script -- scripts/monty_sync.py
 
 lint-full-monty-local: ## Run full-monty Rust lint with nested-checkout safe defaults
 	$(MAKE) -C third_party/full-monty lint-rs-local

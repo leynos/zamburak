@@ -96,6 +96,9 @@ def is_roadmap_script(path: Path, scripts_root: Path) -> bool:
         return False
     if path.name == "__init__.py":
         return False
+    # Vendored byte for byte from shared-actions and audited by digest.
+    if path == scripts_root / "uv_gate.py":
+        return False
 
     relative = path.relative_to(scripts_root)
     return "tests" not in relative.parts
