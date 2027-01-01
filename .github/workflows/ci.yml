@@ -23,7 +23,7 @@ jobs:
           fetch-depth: 0
           submodules: recursive
       - name: Setup Rust
-        uses: leynos/shared-actions/.github/actions/setup-rust@124e252701c3fe8be910f79924f465a2e4cf401b
+        uses: leynos/shared-actions/.github/actions/setup-rust@1b303411d7a667fb0e0054bdc97cb19a9ccc15da
         with:
           expect-cache: any
           install-mold: 'true'
@@ -76,7 +76,7 @@ jobs:
       - name: Install mdtablefix
         # `make check-fmt` runs `mdtablefix --check --git`; 0.6.0 is the
         # first release with `--check` and `--git`.
-        uses: leynos/shared-actions/.github/actions/install-mdtablefix@124e252701c3fe8be910f79924f465a2e4cf401b
+        uses: leynos/shared-actions/.github/actions/install-mdtablefix@1b303411d7a667fb0e0054bdc97cb19a9ccc15da
         with:
           version: "0.6.1"
       - name: Format
@@ -90,15 +90,15 @@ jobs:
       - name: Script tests
         run: make script-test
       - name: Install the Whitaker Dylint suite
-        uses: leynos/shared-actions/.github/actions/install-whitaker@124e252701c3fe8be910f79924f465a2e4cf401b
+        uses: leynos/shared-actions/.github/actions/install-whitaker@1b303411d7a667fb0e0054bdc97cb19a9ccc15da
       - name: Install the YAML lint tools
-        uses: leynos/shared-actions/.github/actions/install-yaml-lint@124e252701c3fe8be910f79924f465a2e4cf401b
+        uses: leynos/shared-actions/.github/actions/install-yaml-lint@1b303411d7a667fb0e0054bdc97cb19a9ccc15da
       - name: Lint
         run: make lint
       - name: Workflow contract tests
         run: make test-workflow-contracts
       - name: Test and Measure Coverage
-        uses: leynos/shared-actions/.github/actions/generate-coverage@124e252701c3fe8be910f79924f465a2e4cf401b
+        uses: leynos/shared-actions/.github/actions/generate-coverage@1b303411d7a667fb0e0054bdc97cb19a9ccc15da
         with:
           output-path: lcov.info
           format: lcov
@@ -109,7 +109,7 @@ jobs:
           # one publisher. tests/workflow_contracts holds the shape.
           publish-artefact: 'false'
       - name: Install Mermaid validation tools
-        uses: leynos/shared-actions/.github/actions/install-nixie@124e252701c3fe8be910f79924f465a2e4cf401b
+        uses: leynos/shared-actions/.github/actions/install-nixie@1b303411d7a667fb0e0054bdc97cb19a9ccc15da
         with:
           nixie-version: '1.1.0'
           merman-version: '0.7.0'
@@ -128,7 +128,7 @@ jobs:
           fetch-depth: 0
           submodules: recursive
       - name: Setup Rust
-        uses: leynos/shared-actions/.github/actions/setup-rust@124e252701c3fe8be910f79924f465a2e4cf401b
+        uses: leynos/shared-actions/.github/actions/setup-rust@1b303411d7a667fb0e0054bdc97cb19a9ccc15da
         with:
           expect-cache: any
           install-mold: 'true'
