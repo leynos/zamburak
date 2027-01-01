@@ -35,7 +35,7 @@ The baseline is normative for:
 | Mermaid validation           | `nixie`                     | `Makefile`                                      |
 | Phase-gate verification      | `make phase-gate`           | `Makefile`, `.github/workflows/ci.yml`          |
 | Script baseline verification | `verify_script_baseline.py` | `Makefile`, `scripts/verify_script_baseline.py` |
-| Script launcher              | `uv 0.10.2`                 | `.github/workflows/ci.yml`                      |
+| Script launcher              | `uv 0.11.28`                | `.github/workflows/ci.yml`                      |
 
 _Table 1: Canonical technology and tooling baseline._
 

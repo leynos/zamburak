@@ -61,7 +61,7 @@ jobs:
           install-mold: 'true'
       - name: Setup uv
         run: |
-          python3 -m pip install --user uv==0.10.2
+          python3 -m pip install --user uv==0.11.28
           echo "${HOME}/.local/bin" >> "${GITHUB_PATH}"
       - name: Generate coverage
         uses: leynos/shared-actions/.github/actions/generate-coverage@1b303411d7a667fb0e0054bdc97cb19a9ccc15da
